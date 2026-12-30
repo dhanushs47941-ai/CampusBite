@@ -52,6 +52,16 @@ try {
 
   assert.equal(await s.locator("article").count(), 0);
   await btn(a, "Manage menu").click();
+  await btn(a, "Add dish").click();
+  const mealField = a.locator('select[name="meal"]');
+  assert(
+    await mealField.evaluate((el) => el.required && el.validity.valueMissing),
+  );
+  assert.deepEqual(
+    await mealField.locator("option:enabled").allTextContents(),
+    ["Morning Tiffin", "Afternoon", "Night"],
+  );
+  await btn(a, "Cancel").click();
   for (const [name, price] of [
     ["Sambar Rice", "79"],
     ["Chicken Biryani", "129"],
@@ -123,6 +133,36 @@ try {
       .locator('[aria-label="Afternoon"] [aria-label="Non-vegetarian"] h3')
       .textContent(),
     "Chicken Biryani",
+  );
+  await btn(a, "Manage menu").click();
+  for (const meal of ["Morning Tiffin", "Night"]) {
+    await a
+      .locator("div.row")
+      .filter({ hasText: "Chicken Biryani" })
+      .getByRole("button", { name: "Edit" })
+      .click();
+    await mealField.selectOption(meal);
+    await btn(a, "Save dish").click();
+    await a.getByText(new RegExp("Chicken Biryani.*" + meal)).waitFor();
+    const section = s.locator('.service[aria-label="' + meal + '"]');
+    await section
+      .locator('[aria-label="Non-vegetarian"] h3')
+      .getByText("Chicken Biryani")
+      .waitFor();
+    assert.equal(
+      await s.getByRole("heading", { name: "Chicken Biryani" }).count(),
+      1,
+    );
+    assert.equal(
+      await s
+        .locator('[aria-label="Morning Tiffin"] [aria-label="Vegetarian"] h3')
+        .textContent(),
+      "Sambar Rice",
+    );
+    assert.equal(await s.locator(".service").count(), meal === "Night" ? 2 : 1);
+  }
+  console.log(
+    "Required meal, separate diet sections and moving a published dish to Night passed",
   );
   await btn(s, "Breakfast").click();
   await s.getByText("No matching dishes today.").waitFor();

@@ -128,7 +128,7 @@ export default function Admin({
             </label>
           ))}
           <label>
-            Meal
+            Meal <small>(required)</small>
             <select name="meal" required defaultValue={edit.meal ?? ""}>
               <option disabled value="">
                 Select meal
@@ -137,6 +137,10 @@ export default function Admin({
                 <option key={m}>{m}</option>
               ))}
             </select>
+            <p>
+              Changing the meal moves this dish on every date where it is
+              published.
+            </p>
           </label>
           <label>
             Category
