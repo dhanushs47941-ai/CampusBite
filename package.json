@@ -1,0 +1,36 @@
+{
+  "name": "campusbite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:browser": "node backend/browser.test.js",
+    "dev": "vite frontend",
+    "build": "vite build frontend",
+    "server": "node backend/server.js",
+    "seed": "node backend/seed.js",
+    "test": "node --test backend/api.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.511.0",
+    "mongoose": "^8.16.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.8",
+    "@vitejs/plugin-react": "^4.5.0",
+    "mongodb-memory-server-core": "^10.1.4",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.5.3",
+    "supertest": "^7.1.1",
+    "tailwindcss": "^4.1.8",
+    "vite": "^6.3.5"
+  }
+}

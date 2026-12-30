@@ -1,0 +1,10 @@
+__pycache__/
+*.sqlite3
+.tools/
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+*.log
+legacy/
