@@ -119,6 +119,7 @@ export function createApp(secret, clock = Date.now) {
   const app = express(),
     api = express.Router();
   app.disable("x-powered-by");
+  if (process.env.TRUST_PROXY_HOPS === "1") app.set("trust proxy", 1);
   app.use("/api", api);
   api.use(
     express.json({ limit: "32kb" }),

@@ -6,6 +6,9 @@ const port = Number(process.env.PORT || 4000);
 const app = createApp(process.env.JWT_SECRET);
 await mongoose.connect(process.env.MONGODB_URI);
 await User.init();
-app.listen(port, "127.0.0.1", () =>
-  console.log("CampusBite http://127.0.0.1:" + port),
-);
+const host = process.env.HOST || "127.0.0.1";
+app.get("/healthz", (_req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ ready });
+});
+app.listen(port, host, () => console.log("CampusBite listening on port " + port));

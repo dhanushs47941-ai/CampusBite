@@ -1,0 +1,11 @@
+**
+!package.json
+!package-lock.json
+!backend/
+!backend/*.js
+backend/*.test.js
+!frontend/
+!frontend/**
+frontend/dist/
+frontend/node_modules/
+**/.env*

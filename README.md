@@ -66,3 +66,9 @@ Tests use temporary MongoDB databases with isolated fixture prices. Set MONGOMS_
 Manage menu requires a Meal selection on every new or edited dish. Choose Morning Tiffin, Afternoon or Night. Category remains an independent filter. Changing the meal moves the dish on every date where it is published. Students see only populated meals, with vegetarian and non-vegetarian groups inside each meal. Thursdays are vegetarian only.
 
 Run npm run seed when upgrading. Existing dishes without a meal move to Morning Tiffin for Breakfast and Afternoon otherwise. Existing meal selections are preserved. POST and PUT dish requests must include the meal field.
+
+## Production container
+
+Deploy the root Dockerfile with a separate persistent MongoDB service. Set MONGODB_URI to the private database connection string. Supply fresh JWT_SECRET, ADMIN_EMAIL and ADMIN_PASSWORD values through the hosting provider's secret settings. Use a dedicated production database and never upload the local .env file. Admin creation runs before serving traffic and preserves existing accounts.
+
+The container serves the built frontend and API together on the host-supplied PORT. Terminate HTTPS at the hosting proxy. Set TRUST_PROXY_HOPS=1 only behind a single trusted proxy that replaces forwarding headers. Use /healthz for readiness. Verify the public URL, sign in through Admin portal and configure real prices before publishing a menu.

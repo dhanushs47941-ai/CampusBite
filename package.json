@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node backend/seed.js && node backend/server.js",
     "test:browser": "node backend/browser.test.js",
     "dev": "vite frontend",
     "build": "vite build frontend",
