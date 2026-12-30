@@ -1,4 +1,4 @@
-# CampusBite
+# SAIRAM BITES
 
 Campus canteen pickup ordering with React, Vite, Tailwind CSS, Express and MongoDB. Students pay at the counter. Prices are whole Indian rupees.
 
@@ -72,3 +72,11 @@ Run npm run seed when upgrading. Existing dishes without a meal move to Morning 
 Deploy the root Dockerfile with a separate persistent MongoDB service. Set MONGODB_URI to the private database connection string. Supply fresh JWT_SECRET, ADMIN_EMAIL and ADMIN_PASSWORD values through the hosting provider's secret settings. Use a dedicated production database and never upload the local .env file. Admin creation runs before serving traffic and preserves existing accounts.
 
 The container serves the built frontend and API together on the host-supplied PORT. Terminate HTTPS at the hosting proxy. Set TRUST_PROXY_HOPS=1 only behind a single trusted proxy that replaces forwarding headers. Use /healthz for readiness. Verify the public URL, sign in through Admin portal and configure real prices before publishing a menu.
+
+## GitHub Pages preview
+
+[Open the SAIRAM BITES menu preview](https://dhanushs47941-ai.github.io/CampusBite/)
+
+The gh-pages branch serves a static preview of the ten sample dishes with search, dietary filters and Thursday visibility. It does not read live prices, collect credentials or submit orders. For the full application use the Express and MongoDB setup above.
+
+Run npm run build:pages to generate the preview in .tools/pages-build. Publish its index.html, assets directory, PNG images under images/ and an empty .nojekyll file at the root of gh-pages. Keep the /CampusBite/ base path in sync with the GitHub repository name.

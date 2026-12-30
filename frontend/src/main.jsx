@@ -6,7 +6,6 @@ import {
   Plus,
   Minus,
   ArrowRight,
-  Utensils,
   Sun,
   Coffee,
   Sandwich,
@@ -15,9 +14,22 @@ import {
   UserRound,
   MapPin,
   Trash2,
-  Flame,
 } from "lucide-react";
 
+import Showcase from "./Showcase";
+import { dishes } from "../../backend/foods.js";
+const previews = dishes.map(([name, category, description]) => {
+  const slug = name.toLowerCase().replaceAll(" ", "-");
+  return {
+    _id: slug,
+    name,
+    category,
+    description,
+    image: import.meta.env.BASE_URL + "images/" + slug + ".png",
+    vegetarian: !name.startsWith("Chicken"),
+    preview: true,
+  };
+});
 import Admin from "./Admin";
 import { api, categories, meals, steps, money, Order } from "./shared";
 import "./style.css";
@@ -78,7 +90,7 @@ function App() {
           {policy.vegetarianOnly
             ? "Vegetarian only on Thursdays"
             : policy.open
-              ? "Monday to Friday · Vegetarian only on Thursdays"
+              ? "Monday to Friday"
               : "Orders reopen Monday. You can still edit your cart and track orders."}{" "}
           &middot; Asia/Kolkata
         </p>
@@ -202,8 +214,15 @@ function App() {
       </button>
     );
   }
+  const [diet, setDiet] = useState("All dishes");
+  useEffect(() => setDiet("All dishes"), [policy?.date]);
+  const matchesDiet = (x) =>
+    policy?.vegetarianOnly
+      ? x.vegetarian
+      : diet === "All dishes" || x.vegetarian === (diet === "Veg");
   const results = (policy?.dishes || []).filter(
     (x) =>
+      matchesDiet(x) &&
       (filter === "All" || filter === x.category) &&
       [x.name, x.description]
         .join(" ")
@@ -267,10 +286,12 @@ function App() {
       <header>
         <nav className="wrap flex items-center">
           <a className="logo" href="#home">
-            <i>
-              <Utensils />
-            </i>
-            Campus<span>Bite</span>
+            <img
+              src="/images/sairam-bites.png"
+              alt="SAIRAM BITES home"
+              width="176"
+              height="99"
+            />
           </a>
           <div className="links">
             {[
@@ -319,7 +340,7 @@ function App() {
           </div>
         )}
         {!menu ? (
-          <p>{error ? "Unable to connect." : "Loading CampusBite…"}</p>
+          <p>{error ? "Unable to connect." : "Loading SAIRAM BITES…"}</p>
         ) : auth ? (
           <form
             className="box max-w-md mx-auto"
@@ -341,7 +362,7 @@ function App() {
           >
             <h2>
               {register
-                ? "Join CampusBite"
+                ? "Join SAIRAM BITES"
                 : staff
                   ? "Admin login"
                   : "Student login"}
@@ -516,26 +537,69 @@ function App() {
           </section>
         ) : home || page === "menu" ? (
           <>
-            {home && (
-              <section className="welcome">
-                <div>
-                  <span className="eyebrow">
-                    <MapPin /> CAMPUS CANTEEN
+            {(home || policy.published) && (
+              <div
+                className="diet-switch"
+                role="group"
+                aria-label="Food preference"
+              >
+                {policy.vegetarianOnly ? (
+                  <span>
+                    <i className="mark green" />
+                    Vegetarian only on Thursdays
                   </span>
-                  <h1>
-                    Good food.
-                    <br />
-                    <span>Between classes.</span>
-                  </h1>
-                  <p>Pick up at the main canteen and pay at the counter.</p>
-                </div>
-                <div className="art" aria-hidden="true">
-                  <Utensils />
-                  <Flame />
-                  <Coffee />
-                </div>
-              </section>
+                ) : (
+                  ["All dishes", "Veg", "Non-Veg"].map((value) => (
+                    <button
+                      key={value}
+                      aria-pressed={diet === value}
+                      onClick={() => setDiet(value)}
+                    >
+                      {value !== "All dishes" && (
+                        <i
+                          className={value === "Veg" ? "mark green" : "mark"}
+                        />
+                      )}{" "}
+                      {value}
+                    </button>
+                  ))
+                )}
+              </div>
             )}
+            {home &&
+              [true, false].map((veg) => {
+                const list = (
+                  policy.published ? results : previews.filter(matchesDiet)
+                ).filter((x) => x.vegetarian === veg);
+                if (!list.length) return null;
+                const label = veg ? "Vegetarian" : "Non-vegetarian";
+                return (
+                  <section
+                    className="diet-show"
+                    key={label}
+                    aria-label={label + " showcase"}
+                  >
+                    <h2>
+                      <i className={veg ? "mark green" : "mark"} />
+                      {label}
+                      <small>
+                        {list.length} {list.length === 1 ? "dish" : "dishes"}
+                      </small>
+                    </h2>
+                    <Showcase
+                      key={policy.date + String(policy.published)}
+                      list={list}
+                      policy={policy}
+                      admin={admin}
+                      quantity={quantity}
+                      order={(x) => {
+                        if (!cart[x._id]) change(x._id, 1);
+                        location.hash = "cart";
+                      }}
+                    />
+                  </section>
+                );
+              })}
             <div className="row flex-wrap mb-4">
               <h2>Today&rsquo;s Menu</h2>
               {policy.published && (
@@ -586,6 +650,7 @@ function App() {
                       onClick={() => {
                         search("");
                         select("All");
+                        setDiet("All dishes");
                       }}
                     >
                       Clear filters
@@ -611,11 +676,132 @@ function App() {
       <footer className="wrap row">
         <span className="flex gap-2">
           <MapPin />
-          Main campus canteen
+          Sri Sairam Engineering College
         </span>
         <a href={admin ? "#admin" : "#admin-login"}>Admin portal</a>
       </footer>
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+function PublicMenu() {
+  const [diet, setDiet] = useState("All dishes");
+  const [query, search] = useState("");
+  const thursday =
+    new Intl.DateTimeFormat("en-US", {
+      weekday: "long",
+      timeZone: "Asia/Kolkata",
+    }).format(new Date()) === "Thursday";
+  const list = previews.filter(
+    (x) =>
+      (thursday
+        ? x.vegetarian
+        : diet === "All dishes" || x.vegetarian === (diet === "Veg")) &&
+      x.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  return (
+    <>
+      <header>
+        <nav className="wrap flex items-center justify-between">
+          <a className="logo" href="./">
+            <img
+              src={import.meta.env.BASE_URL + "images/sairam-bites.png"}
+              alt="SAIRAM BITES home"
+              width="176"
+              height="99"
+            />
+          </a>
+          <label className="search">
+            <Search />
+            <input
+              aria-label="Search dishes"
+              type="search"
+              placeholder="Search dishes..."
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+          </label>
+        </nav>
+      </header>
+      <main className="wrap">
+        <div className="row flex-wrap mb-5">
+          <div>
+            <h2>SAIRAM BITES</h2>
+            <p>Menu preview &middot; Online ordering is unavailable here.</p>
+          </div>
+          <div
+            className="diet-switch"
+            role="group"
+            aria-label="Food preference"
+          >
+            {thursday ? (
+              <span>
+                <i className="mark green" />
+                Vegetarian only on Thursdays
+              </span>
+            ) : (
+              ["All dishes", "Veg", "Non-Veg"].map((d) => (
+                <button
+                  key={d}
+                  aria-pressed={diet === d}
+                  onClick={() => setDiet(d)}
+                >
+                  {d !== "All dishes" && (
+                    <i className={d === "Veg" ? "mark green" : "mark"} />
+                  )}{" "}
+                  {d}
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+        {[true, false].map((veg) => {
+          const items = list.filter((x) => x.vegetarian === veg);
+          if (!items.length) return null;
+          const label = veg ? "Vegetarian" : "Non-vegetarian";
+          return (
+            <section
+              className="diet-show"
+              key={label}
+              aria-label={label + " showcase"}
+            >
+              <h2>
+                <i className={veg ? "mark green" : "mark"} />
+                {label}
+                <small>
+                  {items.length} {items.length === 1 ? "dish" : "dishes"}
+                </small>
+              </h2>
+              <Showcase
+                list={items}
+                policy={{ open: true, ids: [] }}
+                browseOnly
+              />
+            </section>
+          );
+        })}
+        {!list.length && (
+          <div className="box row">
+            <p>No matching dishes.</p>
+            <button
+              onClick={() => {
+                search("");
+                setDiet("All dishes");
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
+      </main>
+      <footer className="wrap row">
+        <span className="flex gap-2">
+          <MapPin />
+          Sri Sairam Engineering College
+        </span>
+      </footer>
+    </>
+  );
+}
+createRoot(document.getElementById("root")).render(
+  import.meta.env.MODE === "pages" ? <PublicMenu /> : <App />,
+);

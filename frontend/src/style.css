@@ -827,3 +827,64 @@ header nav.wrap {
 .service .meal-group {
   margin-top: 18px;
 }
+
+.diet-switch,
+.diet-switch button,
+.diet-switch > span,
+.diet-show h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.diet-switch {
+  width: fit-content;
+  margin-bottom: 24px;
+  padding: 5px;
+  background: #f4efe9;
+  border-radius: 30px;
+  gap: 3px;
+}
+.diet-switch button,
+.diet-switch > span {
+  padding: 11px 21px;
+  border-radius: 30px;
+}
+.diet-switch button[aria-pressed="true"] {
+  background: #212121;
+  color: white;
+}
+.diet-switch button:nth-child(2)[aria-pressed="true"] {
+  background: #d7f5df;
+  color: #105a36;
+}
+.diet-switch button:nth-child(3)[aria-pressed="true"] {
+  background: #ffdfd6;
+  color: #982f18;
+}
+.diet-switch .mark {
+  height: 9px;
+  width: 9px;
+  outline-offset: 2px;
+}
+.diet-show h2 {
+  margin-bottom: 16px;
+  font-size: 25px;
+}
+.diet-show small {
+  font-size: 14px;
+  color: #69605a;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+@media (max-width: 600px) {
+  .diet-switch button {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .diet-switch {
+    margin-bottom: 17px;
+  }
+  .diet-show h2 {
+    font-size: 22px;
+  }
+}

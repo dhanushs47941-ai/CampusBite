@@ -13,7 +13,14 @@ const tones = {
   "vegetable-noodles": "#fd9eae",
   "chicken-noodles": "#a2e7fc",
 };
-export default function Showcase({ list, policy, admin, quantity, order }) {
+export default function Showcase({
+  list,
+  policy,
+  admin,
+  quantity,
+  order,
+  browseOnly = false,
+}) {
   const rail = useRef(null),
     thumbs = useRef(null),
     [index, setIndex] = useState(0);
@@ -87,17 +94,21 @@ export default function Showcase({ list, policy, admin, quantity, order }) {
                 <div className="kicker">
                   <span className={x.vegetarian ? "green" : "red"} />
                   {x.vegetarian ? "VEG" : "NON-VEG"} &nbsp; / &nbsp;{" "}
-                  {x.category}
+                  {x.preview ? "FOOD PREVIEW" : x.meal}
                 </div>
                 <h1>{x.name}</h1>
                 <p>{x.description}</p>
-                <div className="pricing">
-                  <strong>{money(x.price)}</strong>
-                  <span>
-                    {state === "Awaiting price" ? "Unavailable" : state}
-                  </span>
-                </div>
-                {!admin && (
+                {!browseOnly && (
+                  <div className="pricing">
+                    <strong>
+                      {x.preview ? "Menu preview" : money(x.price)}
+                    </strong>
+                    <span>
+                      {x.preview && policy.open ? "Not published yet" : state}
+                    </span>
+                  </div>
+                )}
+                {!browseOnly && !admin && (
                   <div className="flex items-center flex-wrap gap-3">
                     <button
                       className="order"
@@ -106,7 +117,7 @@ export default function Showcase({ list, policy, admin, quantity, order }) {
                     >
                       <ShoppingBag /> ORDER NOW
                     </button>
-                    {active && quantity(x)}
+                    {(active || (!policy.open && !x.preview)) && quantity(x)}
                   </div>
                 )}
               </div>

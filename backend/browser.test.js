@@ -50,7 +50,19 @@ try {
   await fill(a, "password", password);
   await btn(a, "Log in").click();
 
-  assert.equal(await s.locator("article").count(), 0);
+  assert.equal(await s.locator(".food-card").count(), 0);
+  assert.equal(await s.locator(".dish").count(), 10);
+  assert(await s.locator(".order").first().isDisabled());
+  await btn(s, "Veg").click();
+  assert.equal(await s.locator(".dish").count(), 6);
+  await btn(s, "Non-Veg").click();
+  assert.equal(await s.locator(".dish").count(), 4);
+  await btn(s, "All dishes").click();
+  await s
+    .getByRole("region", { name: "Vegetarian showcase", exact: true })
+    .getByRole("button", { name: "Next dish" })
+    .click();
+  await s.getByRole("heading", { name: "Curd Rice" }).waitFor();
   await btn(a, "Manage menu").click();
   await btn(a, "Add dish").click();
   const mealField = a.locator('select[name="meal"]');
@@ -117,6 +129,14 @@ try {
   }
   await s.setViewportSize({ width: 390, height: 844 });
   await s.getByRole("link", { name: "Menu", exact: true }).click();
+  await btn(s, "Non-Veg").click();
+  assert.equal(
+    await s.locator(".food-card h3").textContent(),
+    "Chicken Biryani",
+  );
+  await btn(s, "Veg").click();
+  assert.equal(await s.locator(".food-card h3").textContent(), "Sambar Rice");
+  await btn(s, "All dishes").click();
   assert.equal(await s.locator(".meal-group").count(), 2);
   assert.deepEqual(await s.locator(".service > h2").allTextContents(), [
     "Morning Tiffin",
